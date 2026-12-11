@@ -4,6 +4,8 @@ use tauri::{
     Manager, WebviewUrl, WebviewWindowBuilder,
 };
 
+mod ollama;
+
 const APP_URL: &str = "https://app.yggdra.pro/app/";
 
 fn fenster_zeigen(app: &tauri::AppHandle) {
@@ -24,6 +26,7 @@ pub fn run() {
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
+        .invoke_handler(tauri::generate_handler![ollama::ollama_anfrage, ollama::ollama_strom])
         .setup(|app| {
             let url: tauri::Url = APP_URL.parse().expect("App-Adresse");
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))

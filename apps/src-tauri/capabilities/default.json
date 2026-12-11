@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Rechte der Live-App im Fenster: nur Mitteilungen und Links öffnen.",
+  "description": "Rechte der Live-App im Fenster: Mitteilungen, Links öffnen und Ollama auf 127.0.0.1 (Yggdra lokal).",
   "windows": ["main"],
   "remote": {
     "urls": ["https://app.yggdra.pro/*"]
@@ -9,6 +9,8 @@
   "permissions": [
     "core:default",
     "notification:default",
-    "opener:default"
+    "opener:default",
+    "allow-ollama-anfrage",
+    "allow-ollama-strom"
   ]
 }
