@@ -1,0 +1,43 @@
+name: iPhone-App (TestFlight)
+
+on:
+  workflow_dispatch:
+  # Erst von Hand starten, wenn Apple-Konto und Schlüssel als Geheimnisse hinterlegt sind.
+
+defaults:
+  run:
+    working-directory: apps
+
+jobs:
+  bauen:
+    runs-on: macos-latest
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+      ASC_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - run: node einrichten.mjs
+      - name: App-Store-Connect-Schlüssel bereitlegen
+        env:
+          KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          mkdir -p ~/private_keys
+          echo "$KEY" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+      - name: Archiv bauen (Signatur automatisch über den API-Schlüssel)
+        working-directory: apps/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Yggdra.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} MARKETING_VERSION=1.0 \
+            archive
+      - name: IPA erzeugen
+        run: node ../.github/export-plist.mjs "$RUNNER_TEMP/export.plist" && xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Yggdra.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" -allowProvisioningUpdates -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER"

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yggdra</title>
+<style>
+	:root { color-scheme: light dark; }
+	html, body { height: 100%; margin: 0; }
+	body {
+		background: Canvas;
+		color: CanvasText;
+		font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		box-sizing: border-box;
+		padding: calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);
+	}
+	main { max-width: 340px; }
+	img { width: 96px; height: 96px; border-radius: 22px; }
+	h1 { font-size: 1.4rem; margin: 20px 0 8px; }
+	p { margin: 0 0 24px; line-height: 1.45; opacity: 0.8; }
+	button {
+		font: inherit;
+		color: inherit;
+		background: transparent;
+		border: 1px solid currentColor;
+		border-radius: 999px;
+		padding: 10px 22px;
+		cursor: pointer;
+	}
+</style>
+</head>
+<body>
+<main>
+	<img src="icon.png" alt="">
+	<h1>Keine Verbindung</h1>
+	<p>Yggdra braucht für den ersten Start Internet. Sobald das Handy wieder Netz hat, geht es von selbst weiter.</p>
+	<button type="button" id="nochmals">Nochmals versuchen</button>
+</main>
+<script>
+	const APP = 'https://app.yggdra.pro/app/';
+	const weiter = () => { location.href = APP; };
+	document.getElementById('nochmals').addEventListener('click', weiter);
+	window.addEventListener('online', weiter);
+</script>
+</body>
+</html>

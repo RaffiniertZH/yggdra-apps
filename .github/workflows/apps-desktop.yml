@@ -1,0 +1,50 @@
+name: PC-Programm (Windows + Mac)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['apps/**', '.github/workflows/apps-*.yml']
+
+defaults:
+  run:
+    working-directory: apps
+
+jobs:
+  bauen:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: ''
+          - os: macos-latest
+            args: '--target universal-apple-darwin'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/src-tauri
+      - run: npm install --no-audit --no-fund
+      - run: node einrichten.mjs --nur-pc
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Mac-Signatur und Notarisierung kommen dazu, sobald das Apple-Konto steht.
+        with:
+          args: ${{ matrix.args }}
+          projectPath: apps
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yggdra-${{ matrix.os }}
+          path: |
+            apps/src-tauri/target/**/release/bundle/nsis/*.exe
+            apps/src-tauri/target/**/release/bundle/msi/*.msi
+            apps/src-tauri/target/**/release/bundle/dmg/*.dmg

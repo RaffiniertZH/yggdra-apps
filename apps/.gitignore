@@ -1,0 +1,22 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+ios/App/build/
+ios/DerivedData/
+*.jks
+*.p8
+*.p12
+.DS_Store
+# erzeugt von einrichten.mjs
+android/
+ios/
+assets/
+www/icon.png
+src-tauri/icons/
+package-lock.json
+www/index.html
+src-tauri/Cargo.lock
